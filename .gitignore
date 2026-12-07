@@ -1,0 +1,14 @@
+node_modules/
+dist/
+build/
+coverage/
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.log
+.pnpm-store/
+.mysql-data/
+*.local.sql
+.DS_Store
+Thumbs.db
