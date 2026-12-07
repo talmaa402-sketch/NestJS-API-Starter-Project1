@@ -1,0 +1,57 @@
+name: Verify NestJS starter
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out the submitted commit
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Check example file and ignore rules
+        run: |
+          git ls-files --error-unmatch .env.example
+          git check-ignore .env
+          if git check-ignore -q .env.example; then
+            echo ".env.example must be trackable"
+            exit 1
+          fi
+
+      - name: Install and supply example settings
+        run: |
+          npm install
+          cp .env.example .env
+
+      - name: Start server and check health
+        run: |
+          npm start > server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+
+          for attempt in $(seq 1 30); do
+            if curl -s -o /dev/null http://localhost:3000/health; then
+              break
+            fi
+            sleep 1
+          done
+
+          cat server.log
+          curl -i http://localhost:3000/health
+
+          status=$(curl -s -o response.json -w '%{http_code}' \
+            http://localhost:3000/health)
+
+          test "$status" = "200"
+          node -e "const r = require('./response.json'); if (r.status !== 'ok') process.exit(1)"
