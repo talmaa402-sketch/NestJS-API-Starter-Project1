@@ -15,6 +15,13 @@ jobs:
       - name: Check out the submitted commit
         uses: actions/checkout@v4
 
+      - name: Confirm the clean checkout
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain)"
+          test ! -e node_modules
+          test ! -e .env
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -24,7 +31,7 @@ jobs:
         run: |
           git ls-files --error-unmatch .env.example
           git check-ignore .env
-          if git check-ignore -q .env.example; then
+          if git check-ignore --no-index -q .env.example; then
             echo ".env.example must be trackable"
             exit 1
           fi
@@ -55,3 +62,15 @@ jobs:
 
           test "$status" = "200"
           node -e "const r = require('./response.json'); if (r.status !== 'ok') process.exit(1)"
+
+          {
+            printf '## NestJS starter verification\n\n'
+            printf 'Tested commit: `%s`\n\n' "$(git rev-parse HEAD)"
+            printf 'Clean checkout, ignore rules, dependency installation, example settings, and startup passed.\n\n'
+            printf 'MySQL was not configured or started.\n\n'
+            printf '```text\n'
+            printf '$ curl -i http://localhost:3000/health\n'
+            printf 'HTTP %s\n' "$status"
+            cat response.json
+            printf '\n```\n'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
