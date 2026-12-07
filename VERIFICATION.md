@@ -1,21 +1,13 @@
 # Starter verification
 
-The starter was verified using GitHub Actions from a fresh checkout of commit
-`a9b1dd8` on the `main` branch.
+[![Verify NestJS starter](https://github.com/talmaa402-sketch/NestJS-API-Starter-Project1/actions/workflows/verify-starter.yml/badge.svg?branch=main)](https://github.com/talmaa402-sketch/NestJS-API-Starter-Project1/actions/workflows/verify-starter.yml?query=branch%3Amain)
 
-The workflow checked the ignore rules, installed the dependencies, copied
-`.env.example` to `.env`, started the server, and requested `/health`.
-No MySQL server was configured or running.
+Open the [Verify NestJS starter runs on main](https://github.com/talmaa402-sketch/NestJS-API-Starter-Project1/actions/workflows/verify-starter.yml?query=branch%3Amain)
+and select the successful run whose commit matches the version under review.
+The run summary records the full tested commit SHA, the completed setup
+checks, and the actual HTTP status and body.
 
-The health request returned:
-
-HTTP/1.1 200 OK
-X-Powered-By: Express
-
-{"status":"ok"}
-
-Successful workflow run:
-https://github.com/talmaa402-sketch/NestJS-API-Starter-Project1/actions/runs/47852142855
-
-The workflow also runs on new pushes, so its latest run can be used to
-verify the latest commit.
+GitHub Actions uses a clean checkout, checks that `.env.example` is tracked
+and `.env` is ignored, and follows the setup in [README.md](README.md). It
+installs dependencies, copies the example settings, and starts the app without
+setting up MySQL. The health check must return HTTP 200 and `{"status":"ok"}`.
