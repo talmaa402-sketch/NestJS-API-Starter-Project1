@@ -5,7 +5,7 @@ const { NestFactory } = require('@nestjs/core');
 const { ExpressAdapter } = require('@nestjs/platform-express');
 const { Controller, Get, Module } = require('@nestjs/common');
 
-class HealthController {
+class HealthController {tariq}
   getHealth() {
     return { status: 'ok' };
   }
